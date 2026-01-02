@@ -66,7 +66,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       while (boundary == null || boundary.debugNeedsPaint) {
         if (retry > 10) break;
         await Future.delayed(const Duration(milliseconds: 50));
-        boundary = _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+        boundary =
+            _cardKey.currentContext?.findRenderObject()
+                as RenderRepaintBoundary?;
         retry++;
       }
 
@@ -124,8 +126,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
       if (!mounted) return;
 
-      final AutomationRule? recoveredRule =
-          AutomationRule.fromEncodedString(extractedText);
+      final AutomationRule? recoveredRule = AutomationRule.fromEncodedString(
+        extractedText,
+      );
 
       if (recoveredRule != null) {
         _showImportDialog(recoveredRule);
@@ -134,10 +137,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Scan failed: $e"),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text("Scan failed: $e"), backgroundColor: Colors.red),
       );
     }
   }
@@ -150,47 +150,80 @@ class _DashboardScreenState extends State<DashboardScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF2C3E50),
-        title: const Text("IntelliCard Detected",
-            style: TextStyle(color: Colors.white)),
+        title: const Text(
+          "IntelliCard Detected",
+          style: TextStyle(color: Colors.white),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Center(
-                child:
-                    Icon(Icons.verified, color: Color(0xFFD4AF37), size: 48)),
+              child: Icon(Icons.verified, color: Color(0xFFD4AF37), size: 48),
+            ),
+
+            if (rule.isActive)
+            const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: Text(
+                "ACTIVE",
+                style: TextStyle(
+                  fontSize: 10,
+                  color: Colors.green,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ),
+
             const SizedBox(height: 16),
-            Text("Rule Name: ${rule.name}",
-                style: const TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.bold)),
+            Text(
+              "Rule Name: ${rule.name}",
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const SizedBox(height: 8),
-            Text("Trigger: ${rule.triggerType.name.toUpperCase()}",
-                style: const TextStyle(color: Colors.grey)),
-            Text("Action: ${rule.actionType.name.toUpperCase()}",
-                style: const TextStyle(color: Colors.grey)),
+            Text(
+              "Trigger: ${rule.triggerType.name.toUpperCase()}",
+              style: const TextStyle(color: Colors.grey),
+            ),
+            Text(
+              "Action: ${rule.actionType.name.toUpperCase()}",
+              style: const TextStyle(color: Colors.grey),
+            ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child:
-                const Text("Cancel", style: TextStyle(color: Colors.white54)),
+            child: const Text(
+              "Cancel",
+              style: TextStyle(color: Colors.white54),
+            ),
           ),
           ElevatedButton(
-            style:
-                ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFD4AF37),
+            ),
             onPressed: () {
-              Provider.of<AutomationProvider>(context, listen: false)
-                  .addRule(rule);
+              Provider.of<AutomationProvider>(
+                context,
+                listen: false,
+              ).addRule(rule);
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                    content: Text("Automation Imported Successfully!"),
-                    backgroundColor: Colors.green),
+                  content: Text("Automation Imported Successfully!"),
+                  backgroundColor: Colors.green,
+                ),
               );
             },
-            child: const Text("Import Rule",
-                style: TextStyle(color: Colors.white)),
+            child: const Text(
+              "Import Rule",
+              style: TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -210,8 +243,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text("Extracted Text:",
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                "Extracted Text:",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 8),
               SelectableText(text.isEmpty ? "No text found." : text),
             ],
@@ -242,7 +277,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // ***************************************
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<AutomationProvider>(context);
+    final provider = context.watch<AutomationProvider>();
 
     return Scaffold(
       body: Stack(
@@ -253,9 +288,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               controller: _imageController,
               child: RepaintBoundary(
                 key: _cardKey,
-                child: Material(
-                  child: IntelliCardWidget(rule: _captureRule!),
-                ),
+                child: Material(child: IntelliCardWidget(rule: _captureRule!)),
               ),
             ),
 
@@ -280,11 +313,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 20),
-                  Text("My Automations",
-                      style: AppTheme.textTheme.displayMedium),
                   Text(
-                      "Active Rules: ${provider.rules.where((r) => r.isActive).length}",
-                      style: AppTheme.textTheme.bodyMedium),
+                    "My Automations",
+                    style: AppTheme.textTheme.displayMedium,
+                  ),
+                  Text(
+                    "Active Rules: ${provider.rules.where((r) => r.isActive).length}",
+                    style: AppTheme.textTheme.bodyMedium,
+                  ),
                   const SizedBox(height: 30),
 
                   // ML Scanner Card
@@ -298,20 +334,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             color: AppTheme.primary,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child:
-                              const Icon(Icons.auto_fix_high, color: Colors.white),
+                          child: const Icon(
+                            Icons.auto_fix_high,
+                            color: Colors.white,
+                          ),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text("ML Scanner",
-                                  style: AppTheme.textTheme.bodyLarge
-                                      ?.copyWith(fontWeight: FontWeight.bold)),
-                              Text("Tap to scan an IntelliCard or read text.",
-                                  style: AppTheme.textTheme.bodyMedium
-                                      ?.copyWith(fontSize: 12)),
+                              Text(
+                                "ML Scanner",
+                                style: AppTheme.textTheme.bodyLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                "Tap to scan an IntelliCard or read text.",
+                                style: AppTheme.textTheme.bodyMedium?.copyWith(
+                                  fontSize: 12,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -329,9 +373,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             itemBuilder: (ctx, index) {
                               final rule = provider.rules[index];
                               return Padding(
-                                padding: const EdgeInsets.only(bottom: 16.0),
-                                child: _buildRuleTile(ctx, rule, provider),
-                              ).animate().fadeIn(delay: (100 * index).ms).slideX();
+                                    padding: const EdgeInsets.only(
+                                      bottom: 16.0,
+                                    ),
+                                    child: _buildRuleTile(ctx, rule, provider),
+                                  )
+                                  .animate()
+                                  .fadeIn(delay: (100 * index).ms)
+                                  .slideX();
                             },
                           ),
                   ),
@@ -358,8 +407,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // RULE TILE
   // ***************************************
   Widget _buildRuleTile(
-      BuildContext context, AutomationRule rule, AutomationProvider provider) {
+    BuildContext context,
+    AutomationRule rule,
+    AutomationProvider provider,
+  ) {
     return GlassCard(
+      isActive: rule.isActive,
       padding: 16,
       child: Row(
         children: [
@@ -375,7 +428,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(rule.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  rule.name,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
                 Text(
                   "${rule.triggerType.name.toUpperCase()} -> ${rule.actionType.name.toUpperCase()}",
                   style: TextStyle(fontSize: 12, color: Colors.grey[600]),
@@ -416,8 +472,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.dashboard_customize,
-              size: 64, color: Colors.grey[300]),
+          Icon(Icons.dashboard_customize, size: 64, color: Colors.grey[300]),
           const SizedBox(height: 16),
           const Text("No automations yet."),
         ],

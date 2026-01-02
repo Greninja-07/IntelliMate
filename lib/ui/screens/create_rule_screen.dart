@@ -16,18 +16,21 @@ class CreateRuleScreen extends StatefulWidget {
 class _CreateRuleScreenState extends State<CreateRuleScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  
+
   // Dynamic State
   TriggerType _selectedTrigger = TriggerType.time;
   ActionType _selectedAction = ActionType.notification;
-  
+  String? _triggerData;
+
   // Trigger Data Holders
   TimeOfDay _selectedTime = const TimeOfDay(hour: 8, minute: 0);
-  final _triggerDataController = TextEditingController(); // For clipboard/voice text
+  final _triggerDataController =
+      TextEditingController(); // For clipboard/voice text
   double _batteryLevel = 20.0; // Default battery threshold
 
   // Action Data Holders
-  final _actionDataController = TextEditingController(); // For notification message
+  final _actionDataController =
+      TextEditingController(); // For notification message
 
   @override
   void dispose() {
@@ -57,8 +60,8 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
           finalTriggerData = _triggerDataController.text;
           break;
         case TriggerType.clipboard:
-           finalTriggerData = "ANY"; // Default for clipboard
-           break;
+          finalTriggerData = "ANY"; // Default for clipboard
+          break;
       }
 
       // 2. Create Object
@@ -67,13 +70,24 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
         triggerType: _selectedTrigger,
         actionType: _selectedAction,
         triggerData: finalTriggerData,
-        // For simplicity, we store action message in a hypothetical 'actionData' 
+        // For simplicity, we store action message in a hypothetical 'actionData'
         // In a real app, you'd add an 'actionData' field to your AutomationRule model.
         // For now, we assume the Rule model has it or we just use it for the name.
       );
+      debugPrint("🟢 Rule created: ${newRule.name}");
 
       // 3. Save via Provider
+      debugPrint("🟡 Calling addRule()");
+
       Provider.of<AutomationProvider>(context, listen: false).addRule(newRule);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("Automation created successfully"),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+
 
       // 4. Close
       Navigator.pop(context);
@@ -134,7 +148,16 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                           child: Text(_formatEnum(type.name)),
                         );
                       }).toList(),
-                      onChanged: (val) => setState(() => _selectedTrigger = val!),
+                      onChanged: (val) {
+                        setState(() {
+                          _selectedTrigger = val!;
+
+                          // Battery trigger default setup
+                          if (_selectedTrigger == TriggerType.battery) {
+                            _triggerData = "20"; // battery threshold %
+                          }
+                        });
+                      },
                     ),
                     const SizedBox(height: 20),
                     // Dynamic Trigger Input
@@ -165,16 +188,17 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                           child: Text(_formatEnum(type.name)),
                         );
                       }).toList(),
-                      onChanged: (val) => setState(() => _selectedAction = val!),
+                      onChanged: (val) =>
+                          setState(() => _selectedAction = val!),
                     ),
                     const SizedBox(height: 20),
                     // Dynamic Action Input
                     TextFormField(
                       controller: _actionDataController,
                       decoration: _inputDecoration(
-                        _selectedAction == ActionType.notification 
-                          ? "Message to display" 
-                          : "Configuration details"
+                        _selectedAction == ActionType.notification
+                            ? "Message to display"
+                            : "Configuration details",
                       ),
                       validator: (val) => val!.isEmpty ? "Required" : null,
                       maxLines: 2,
@@ -184,7 +208,7 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
               ),
 
               const SizedBox(height: 50),
-              
+
               // --- SAVE BUTTON ---
               SizedBox(
                 width: double.infinity,
@@ -193,10 +217,17 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                   onPressed: _saveRule,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primary,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
                     elevation: 5,
                   ),
-                  child: Text("Create Automation", style: AppTheme.textTheme.labelLarge?.copyWith(fontSize: 18)),
+                  child: Text(
+                    "Create Automation",
+                    style: AppTheme.textTheme.labelLarge?.copyWith(
+                      fontSize: 18,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 30),
@@ -218,7 +249,10 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
         return InkWell(
           key: key,
           onTap: () async {
-            final time = await showTimePicker(context: context, initialTime: _selectedTime);
+            final time = await showTimePicker(
+              context: context,
+              initialTime: _selectedTime,
+            );
             if (time != null) setState(() => _selectedTime = time);
           },
           child: Container(
@@ -230,7 +264,10 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text("Time: ${_selectedTime.format(context)}", style: AppTheme.textTheme.bodyLarge),
+                Text(
+                  "Time: ${_selectedTime.format(context)}",
+                  style: AppTheme.textTheme.bodyLarge,
+                ),
                 const Icon(Icons.access_time, color: AppTheme.primary),
               ],
             ),
@@ -267,12 +304,19 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
         return Container(
           key: key,
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: AppTheme.secondary.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(
+            color: AppTheme.secondary.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
           child: const Row(
             children: [
               Icon(Icons.info_outline, size: 20, color: AppTheme.secondary),
               SizedBox(width: 10),
-              Expanded(child: Text("Automation runs when you copy text matching a specific pattern (AI).")),
+              Expanded(
+                child: Text(
+                  "Automation runs when you copy text matching a specific pattern (AI).",
+                ),
+              ),
             ],
           ),
         );
@@ -283,7 +327,9 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
           key: key,
           controller: _triggerDataController,
           decoration: _inputDecoration(
-            _selectedTrigger == TriggerType.voice ? "Voice Command (e.g., 'Good Morning')" : "Location Coordinates (lat,lng)",
+            _selectedTrigger == TriggerType.voice
+                ? "Voice Command (e.g., 'Good Morning')"
+                : "Location Coordinates (lat,lng)",
           ),
           validator: (val) => val!.isEmpty ? "Required" : null,
         );
@@ -295,7 +341,10 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
       children: [
         Icon(icon, color: AppTheme.secondary, size: 24),
         const SizedBox(width: 10),
-        Text(title, style: AppTheme.textTheme.displayMedium?.copyWith(fontSize: 20)),
+        Text(
+          title,
+          style: AppTheme.textTheme.displayMedium?.copyWith(fontSize: 20),
+        ),
       ],
     );
   }
@@ -305,9 +354,18 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
       labelText: hint,
       filled: true,
       fillColor: Colors.white.withOpacity(0.5),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.primary, width: 2)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: Colors.grey.shade300),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppTheme.primary, width: 2),
+      ),
     );
   }
 

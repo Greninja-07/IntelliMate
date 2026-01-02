@@ -1,43 +1,34 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 class NotificationService {
-  static final NotificationService _instance = NotificationService._internal();
-  factory NotificationService() => _instance;
-  NotificationService._internal();
+  static final FlutterLocalNotificationsPlugin _notifications =
+      FlutterLocalNotificationsPlugin();
 
-  final FlutterLocalNotificationsPlugin _notificationsPlugin = FlutterLocalNotificationsPlugin();
-
-  Future<void> init() async {
-    const AndroidInitializationSettings androidSettings = 
+  static Future<void> init() async {
+    const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
-        
-    const DarwinInitializationSettings iosSettings = 
-        DarwinInitializationSettings();
 
-    const InitializationSettings settings = InitializationSettings(
-      android: androidSettings, 
-      iOS: iosSettings
-    );
+    const InitializationSettings settings =
+        InitializationSettings(android: androidSettings);
 
-    await _notificationsPlugin.initialize(settings);
+    await _notifications.initialize(settings);
   }
 
-  Future<void> showNotification(String title, String body) async {
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+  static Future<void> showNotification({
+    required String title,
+    required String body,
+  }) async {
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
       'automation_channel',
       'Automations',
-      channelDescription: 'Notifications from your automation rules',
       importance: Importance.max,
       priority: Priority.high,
     );
 
-    const NotificationDetails details = NotificationDetails(android: androidDetails);
+    const NotificationDetails details =
+        NotificationDetails(android: androidDetails);
 
-    await _notificationsPlugin.show(
-      DateTime.now().millisecond, // Unique ID
-      title,
-      body,
-      details,
-    );
+    await _notifications.show(0, title, body, details);
   }
 }

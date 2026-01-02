@@ -1,70 +1,38 @@
-IntelliMate: AI Automation App
+# IntelliMate – Automation App
 
-A modern, classic-styled Flutter application designed for creating intelligent automation workflows.
+.  
+It allows users to define triggers and actions to automate everyday tasks.
 
-Features
+# Implemented Features
 
-Modern Classic UI: Uses a sophisticated color palette (Charcoal, Gold, Off-white) and Playfair Display typography.
+# Triggers
+- Time-based trigger
+- Battery-level trigger (foreground demo)
 
-Dashboard: Visualizes active automation rules and saved stats.
+# Actions
+- Notification action
 
-AI Lab: A playground to test text classification logic (currently mocked).
-
-Getting Started
-
-Install Flutter: Ensure you have the Flutter SDK installed.
-
-Create Project:
-
-flutter create intellimate_app
-cd intellimate_app
+#UI / UX
+- rule cards
+- visual feedback 
+- Clear ACTIVE / INACTIVE state indication
 
 
-Add Files: Replace lib/main.dart and pubspec.yaml with the provided files.
+# IntelliCard System
+- Rules can be encoded into a portable string format
+- IntelliCard preview displays rule  encoded content
 
-Run:
-
-flutter pub get
-flutter run
-
-
-Integrating Real AI/ML
-
-To move from the Mock ML service to real on-device Machine Learning:
-
-Firebase Setup:
-
-Go to the Firebase Console.
-
-Create a project and add an Android/iOS app.
-
-Download google-services.json (Android) or GoogleService-Info.plist (iOS) and place them in their respective directories.
-
-Dependencies:
-
-Uncomment the firebase_core and google_ml_kit lines in pubspec.yaml.
-
-Implement ML Kit:
-In lib/main.dart, replace the MLService class with actual logic:
-
-import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
-// or entity extraction, smart reply, etc.
-
-class RealMLService {
-  Future<String> analyze(String input) async {
-    // Example: Entity Extraction or custom TFLite model inference
-    // final entityExtractor = EntityExtractor(language: EntityExtractorLanguage.english);
-    // ... implementation ...
-  }
-}
+#Design 
+- Foreground automation was chosen to ensure predictable demo behavior
+- Features were implemented 
+- UI feedback was used to clearly reflect system state
 
 
-Automation Logic
 
-For actual automation (e.g., sending SMS, changing settings), you will need platform-specific packages:
 
-background_fetch for running tasks when the app is closed.
 
-flutter_local_notifications for triggering alerts.
+# Architecture
+- Flutter with Provider for state management
+- Hive for local persistence
+- Foreground automation engine for reliable demo execution
 
-telephony (Android) for SMS handling.
